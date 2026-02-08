@@ -9,9 +9,10 @@ fn main() {
     let mut input = String::new();
 
     io::stdin()
-        .read_exact(&mut input)
+        .read_line(&mut input)
         .expect("Failed to read line");
-
-    print!("{:?}: commad not found", input);
+    
+    let command = input.trim();
+    print!("{:?}: commad not found", command);
     io::stdout().flush().unwrap();
 }
