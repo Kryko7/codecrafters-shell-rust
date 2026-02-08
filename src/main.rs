@@ -1,12 +1,11 @@
+use core::str;
 use std::{collections::HashSet, io::{self, Write}};
 
-
-let mut builtin_commands:HashSet<&str> = HashSet::new();
-builtin_commands.insert("echo");
-builtin_commands.insert("exit");
-builtin_commands.insert("type");
-
 fn main() {
+    let mut builtin_commands:HashSet<&str> = HashSet::new();
+    builtin_commands.insert("echo");
+    builtin_commands.insert("exit");
+    builtin_commands.insert("type");
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
@@ -26,13 +25,15 @@ fn main() {
         }
 
         let command = parts[0];
+        let rest = &parts[1..];
         match command {
             "type" => {
-                let rest = parts[1..].join(" ");
-                if builtin_commands.contains(rest) {
-                    println!("{} is a shell builtin", rest);
-                } else {
-                    println!("{}: not found", rest);
+                for types in rest {
+                    if builtin_commands.contains(*types) {
+                        println!("{} is a shell builtin", *types);
+                    } else {
+                        println!("{}: not found", *types);
+                    }
                 }
             }
             "echo" => {
