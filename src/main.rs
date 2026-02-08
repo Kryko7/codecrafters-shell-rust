@@ -39,7 +39,7 @@ fn main() {
                                 for path in env::split_paths(&paths) {
                                     let full_path = path.join(*types);
                                     if full_path.exists() {
-                                        println!("{} is {:#?}", *types, full_path);
+                                        println!("{} is {}", *types, full_path.display());
                                         found = true;
                                     }
                                 }
