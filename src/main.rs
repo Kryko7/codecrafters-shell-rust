@@ -1,5 +1,3 @@
-use std::io::Read;
-#[allow(unused_imports)]
 use std::io::{self, Write};
 
 fn main() {
@@ -13,6 +11,6 @@ fn main() {
         .expect("Failed to read line");
     
     let command = input.trim();
-    print!("{:?}: commad not found", command);
+    print!("{}: commad not found", command);
     io::stdout().flush().unwrap();
 }
