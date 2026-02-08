@@ -33,13 +33,21 @@ fn main() {
                     if builtin_commands.contains(*types) {
                         println!("{} is a shell builtin", *types);
                     } else {
-                        match env::vars_os(key) {
+                        let mut found = false;
+                        match env::var_os(key) {
                             Some(paths) => {
                                 for path in env::split_paths(&paths) {
-                                    println!("'{}'", path.display());
+                                    let full_path = path.join(*types);
+                                    if full_path.exists() {
+                                        println!("{} is {:#?}", *types, full_path);
+                                        found = true;
+                                    }
                                 }
                             }
-                            None => println!("{}: not found", *types);
+                            None => println!("{}: not found", *types),
+                        }
+                        if !found {
+                            println!("{}: not found", *types);
                         }
                     }
                 }
