@@ -11,6 +11,6 @@ fn main() {
         .expect("Failed to read line");
     
     let command = input.trim();
-    print!("{}: commad not found", command);
+    print!("{}: command not found", command);
     io::stdout().flush().unwrap();
 }
