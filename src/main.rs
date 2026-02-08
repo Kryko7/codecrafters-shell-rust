@@ -1,8 +1,9 @@
 use core::str;
-use std::{collections::HashSet, io::{self, Write}};
+use std::{collections::HashSet, env, io::{self, Write}};
 
 fn main() {
     let mut builtin_commands:HashSet<&str> = HashSet::new();
+    let key = "PATH";
     builtin_commands.insert("echo");
     builtin_commands.insert("exit");
     builtin_commands.insert("type");
@@ -32,7 +33,14 @@ fn main() {
                     if builtin_commands.contains(*types) {
                         println!("{} is a shell builtin", *types);
                     } else {
-                        println!("{}: not found", *types);
+                        match env::vars_os(key) {
+                            Some(paths) => {
+                                for path in env::split_paths(&paths) {
+                                    println!("'{}'", path.display());
+                                }
+                            }
+                            None => println!("{}: not found", *types);
+                        }
                     }
                 }
             }
