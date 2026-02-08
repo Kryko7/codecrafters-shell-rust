@@ -11,14 +11,20 @@ fn main() {
             .read_line(&mut input)
             .expect("Failed to read line");
         
-        let params: Vec<&str> = input.split(" ")
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .collect();
-        let command = params[0];
-        if command == "exit" {
-            break;
+        let (mut command, mut rest) = input.split_once(" ").unwrap();
+
+        command = command.trim();
+        rest = rest.trim();
+        match command {
+            "echo" => {
+                println!("{}", rest);
+            }
+            "exit" => {
+                break;
+            }
+            _ => {
+                println!("{}: command not found", command);
+            }
         }
-        println!("{}: command not found", command);
     }
 }
