@@ -42,6 +42,9 @@ fn main() {
                                         println!("{} is {}", *types, full_path.display());
                                         found = true;
                                     }
+                                    if found {
+                                        break;
+                                    }
                                 }
                             }
                             None => println!("{}: not found", *types),
