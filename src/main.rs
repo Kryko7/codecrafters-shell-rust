@@ -38,7 +38,7 @@ fn main() {
                             Some(paths) => {
                                 for path in env::split_paths(&paths) {
                                     let full_path = path.join(*types);
-                                    if full_path.exists() {
+                                    if full_path.is_file() {
                                         println!("{} is {}", *types, full_path.display());
                                         found = true;
                                     }
