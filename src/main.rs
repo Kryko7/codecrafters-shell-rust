@@ -1,4 +1,10 @@
-use std::io::{self, Write};
+use std::{collections::HashSet, io::{self, Write}};
+
+
+let mut builtin_commands:HashSet<&str> = HashSet::new();
+builtin_commands.insert("echo");
+builtin_commands.insert("exit");
+builtin_commands.insert("type");
 
 fn main() {
     loop {
@@ -21,6 +27,14 @@ fn main() {
 
         let command = parts[0];
         match command {
+            "type" => {
+                let rest = parts[1..].join(" ");
+                if builtin_commands.contains(rest) {
+                    println!("{} is a shell builtin", rest);
+                } else {
+                    println!("{}: not found", rest);
+                }
+            }
             "echo" => {
                 let rest = parts[1..].join(" ");
                 println!("{}", rest);
