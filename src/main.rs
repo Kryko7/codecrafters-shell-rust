@@ -1,3 +1,4 @@
+use std::io::Read;
 #[allow(unused_imports)]
 use std::io::{self, Write};
 
@@ -8,7 +9,7 @@ fn main() {
     let mut input = String::new();
 
     io::stdin()
-        .read_line(&mut input)
+        .read_exact(&mut input)
         .expect("Failed to read line");
 
     print!("{:?}: commad not found", input);
