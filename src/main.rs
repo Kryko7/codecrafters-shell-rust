@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, io::{self, Write}};
+use std::{collections::HashSet, env, io::{self, Write}, os::unix::fs::PermissionsExt};
 
 fn main() {
     let mut builtin_commands:HashSet<&str> = HashSet::new();
@@ -39,8 +39,14 @@ fn main() {
                                 for path in env::split_paths(&paths) {
                                     let full_path = path.join(*types);
                                     if full_path.is_file() {
-                                        println!("{} is {}", *types, full_path.display());
-                                        found = true;
+                                        if let Ok(metadata) = full_path.metadata() {
+                                            let permissions = metadata.permissions();
+
+                                            if permissions.mode() & 0o111 != 0 {
+                                                println!("{} is {}", *types, full_path.display());
+                                                found = true;
+                                            }
+                                        }
                                     }
                                     if found {
                                         break;
