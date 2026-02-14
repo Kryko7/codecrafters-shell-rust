@@ -80,7 +80,7 @@ fn main() {
             "cd" => {
                 let path = Path::new(rest[0]);
                 if path.exists() {
-                    env::set_current_dir(&path);
+                    let _ = env::set_current_dir(&path);
                 } else {
                     println!("cd: {}: No such file or directory", rest[0]);
                 }
