@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, io::{self, Write}, os::unix::fs::PermissionsExt};
+use std::{collections::HashSet, env, io::{self, Write}, os::unix::{fs::PermissionsExt, process::CommandExt}, process::Command};
 
 fn main() {
     let mut builtin_commands:HashSet<&str> = HashSet::new();
@@ -45,6 +45,7 @@ fn main() {
                                             if permissions.mode() & 0o111 != 0 {
                                                 println!("{} is {}", *types, full_path.display());
                                                 found = true;
+                                                break;
                                             }
                                         }
                                     }
@@ -69,7 +70,18 @@ fn main() {
                 break;
             }
             _ => {
-                println!("{}: command not found", command);
+                let output = Command::new(command)
+                    .args(rest)
+                    .spawn();
+
+                match output {
+                    Ok(mut child) => {
+                        child.wait().expect("Failed to wait on child");
+                    }
+                    Err(_) => {
+                        println!("{}: command not found", command);
+                    }
+                };
             }
         }
     }
