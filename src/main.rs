@@ -78,6 +78,14 @@ fn main() {
                 }
             }
             "cd" => {
+                if rest[0] == "~" {
+                    if let Some(home_dir) = dirs::home_dir() {
+                        let _ = env::set_current_dir(home_dir.as_path());
+                    } else {
+                        eprintln!("cd: {}: cannot locate home directory", rest[0]);
+                    }
+                    continue;
+                }
                 let path = Path::new(rest[0]);
                 if path.exists() {
                     let _ = env::set_current_dir(&path);
