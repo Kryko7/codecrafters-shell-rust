@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, io::{self, Write}, os::unix::{fs::PermissionsExt}, process::Command};
+use std::{collections::HashSet, env, io::{self, Write}, os::unix::fs::PermissionsExt, path::Path, process::Command};
 
 fn main() {
     let mut builtin_commands:HashSet<&str> = HashSet::new();
@@ -8,6 +8,7 @@ fn main() {
     builtin_commands.insert("exit");
     builtin_commands.insert("type");
     builtin_commands.insert("pwd");
+    builtin_commands.insert("cd");
     loop {
         print!("$ ");
         io::stdout().flush().unwrap();
@@ -74,6 +75,14 @@ fn main() {
                 match env::current_dir() {
                     Ok(path) => println!("{}", path.display()),
                     Err(e) => eprintln!("Error retrieving path: {}", e),
+                }
+            }
+            "cd" => {
+                let path = Path::new(rest[0]);
+                if path.exists() {
+                    env::set_current_dir(&path);
+                } else {
+                    println!("cd: {}: No such file or directory", rest[0]);
                 }
             }
             _ => {
