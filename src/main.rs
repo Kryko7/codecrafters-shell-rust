@@ -21,14 +21,15 @@ fn main() {
 
         let input_trimmed = input.trim();
         
-        let parts: Vec<&str> = input_trimmed.split_whitespace().collect();
+        let parts: Vec<String> = scanner(input_trimmed);
 
         if parts.is_empty() {
             continue;
         }
 
-        let command = parts[0];
-        let rest = &parts[1..];
+        let command: &str = &parts[0];
+        let rest_refs: Vec<&str> = parts[1..].iter().map(|s| s.as_str()).collect();
+        let rest: &[&str] = &rest_refs;
         match command {
             "type" => {
                 for types in rest {
@@ -109,4 +110,52 @@ fn main() {
             }
         }
     }
+}
+
+fn scanner(input: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut current_token = String::new();
+    let mut chars = input.chars().peekable();
+
+    while let Some(c) = chars.next() {
+        match c {
+            '\'' => {
+                while let Some(inner) = chars.next() {
+                    if inner == '\'' {
+                        break;
+                    }
+                    current_token.push(inner);
+                }
+            }
+            '\"' => {
+                while let Some(inner) = chars.next() {
+                    if inner == '\"' {
+                        break;
+                    }
+                    if inner == '\\' {
+                        if let Some(escaped) = chars.next() {
+                            current_token.push(escaped);
+                        }
+                    } else {
+                        current_token.push(inner);
+                    }
+                }
+            }
+            ' ' | '\t' | '\n' | '\r' => {
+                if !current_token.is_empty() {
+                    tokens.push(current_token);
+                    current_token = String::new();
+                }
+            }
+            _ => {
+                current_token.push(c);
+            }
+        }
+    }
+
+    if !current_token.is_empty() {
+        tokens.push(current_token);
+    }
+
+    tokens
 }
