@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, fmt::format, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
+use std::{collections::HashSet, env, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
 
 
 #[derive(PartialEq)]
@@ -88,7 +88,7 @@ fn main() {
         let mut redirections: Vec<Redirections> = Vec::new();
         let mut rest_refs: Vec<&str> = Vec::new();
         let mut it = parts[1..].iter().peekable();
-        for s in it.next() {
+        while let Some(s) = it.next() {
             if s == ">" || s == "1>" {
                 if let Some(next_val) = it.next() {
                     redirections.push(Redirections{
