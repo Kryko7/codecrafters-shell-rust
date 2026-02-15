@@ -23,7 +23,7 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            file.write_all(content.as_bytes())?;
+            writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else if redirection.redirection == Redirection::AppendStderr {
             let mut file = OpenOptions::new()
@@ -31,7 +31,7 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            file.write_all(content.as_bytes())?;
+            writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else {
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
@@ -43,7 +43,7 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            file.write_all(content.as_bytes())?;
+            writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else if redirection.redirection == Redirection::AppendStdout {
             let mut file = OpenOptions::new()
@@ -51,7 +51,7 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            file.write_all(content.as_bytes())?;
+            writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else {
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
