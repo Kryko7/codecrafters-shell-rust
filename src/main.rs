@@ -119,6 +119,11 @@ fn scanner(input: &str) -> Vec<String> {
 
     while let Some(c) = chars.next() {
         match c {
+            '\\' => {
+                if let Some(inner) = chars.next() {
+                    current_token.push(inner);
+                }
+            }
             '\'' => {
                 while let Some(inner) = chars.next() {
                     if inner == '\'' {
