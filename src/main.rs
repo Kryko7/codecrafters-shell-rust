@@ -270,8 +270,8 @@ fn main() {
                 match output {
                     Ok(child) => {
                         let output_data = child.wait_with_output().expect("Failed to wait on child");
-                        let stdout = String::from_utf8_lossy(&output_data.stdout);
-                        let stderr = String::from_utf8_lossy(&output_data.stderr);
+                        let stdout = String::from_utf8_lossy(&output_data.stdout.trim_ascii_end());
+                        let stderr = String::from_utf8_lossy(&output_data.stderr.trim_ascii_end());
                         
                         if !stdout.is_empty() {
                             let mut redirected = false;
