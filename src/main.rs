@@ -40,14 +40,14 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                     .create(true)
                     .truncate(true)
                     .open(redirection.path.clone())?;
-                writeln!(file, "{}", "")?;
+                write!(file, "{}", "")?;
             } else if redirection.redirection == Redirection::AppendStdout {
                 let mut file = OpenOptions::new()
                     .write(true)
                     .create(true)
                     .append(true)
                     .open(redirection.path.clone())?;
-                writeln!(file, "{}", "")?;
+                write!(file, "{}", "")?;
             }
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
         }
@@ -75,14 +75,14 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
                     .create(true)
                     .truncate(true)
                     .open(redirection.path.clone())?;
-                writeln!(file, "{}", "")?;
+                write!(file, "{}", "")?;
             } else if redirection.redirection == Redirection::AppendStderr {
                 let mut file = OpenOptions::new()
                     .write(true)
                     .create(true)
                     .append(true)
                     .open(redirection.path.clone())?;
-                writeln!(file, "{}", "")?;
+                write!(file, "{}", "")?;
             } 
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
         }
