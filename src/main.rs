@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::Command};
+use std::{collections::HashSet, env, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 
 #[derive(PartialEq)]
@@ -231,7 +231,16 @@ fn main() {
                     if let Some(home_dir) = dirs::home_dir() {
                         let _ = env::set_current_dir(home_dir.as_path());
                     } else {
-                        eprintln!("cd: {}: cannot locate home directory", rest[0]);
+                        let content = format!("cd: {}: cannot locate home directory", rest[0]);
+                        let mut redirected = false;
+                        for redir in &redirections {
+                            if write_redirection(redir, true, &content).is_ok() {
+                                redirected = true;
+                            }
+                        }
+                        if !redirected {
+                            println!("{}", content);
+                        }
                     }
                     continue;
                 }
@@ -239,20 +248,65 @@ fn main() {
                 if path.exists() {
                     let _ = env::set_current_dir(&path);
                 } else {
-                    println!("cd: {}: No such file or directory", rest[0]);
+                    let content = format!("cd: {}: No such file or directory", rest[0]);
+                    let mut redirected = false;
+                    for redir in &redirections {
+                        if write_redirection(redir, true, &content).is_ok() {
+                            redirected = true;
+                        }
+                    }
+                    if !redirected {
+                        println!("{}", content);
+                    }
                 }
             }
             _ => {
                 let output = Command::new(command)
                     .args(rest)
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped())
                     .spawn();
 
                 match output {
-                    Ok(mut child) => {
-                        child.wait().expect("Failed to wait on child");
+                    Ok(child) => {
+                        let output_data = child.wait_with_output().expect("Failed to wait on child");
+                        let stdout = String::from_utf8_lossy(&output_data.stdout);
+                        let stderr = String::from_utf8_lossy(&output_data.stderr);
+                        
+                        if !stdout.is_empty() {
+                            let mut redirected = false;
+                            for redir in &redirections {
+                                if write_redirection(redir, false, &stdout).is_ok() {
+                                    redirected = true;
+                                }
+                            }
+                            if !redirected {
+                                println!("{}", stdout);
+                            }
+                        }
+                        if !stderr.is_empty() {
+                            let mut redirected = false;
+                            for redir in &redirections {
+                                if write_redirection(redir, true, &stderr).is_ok() {
+                                    redirected = true;
+                                }
+                            }
+                            if !redirected {
+                                println!("{}", stderr);
+                            }
+                        }
                     }
                     Err(_) => {
-                        println!("{}: command not found", command);
+                        let content = format!("{}: command not found", command);
+                        let mut redirected = false;
+                        for redir in &redirections {
+                            if write_redirection(redir, true, &content).is_ok() {
+                                redirected = true;
+                            }
+                        }
+                        if !redirected {
+                            println!("{}", content);
+                        }
                     }
                 };
             }
