@@ -280,7 +280,7 @@ fn main() {
                                     redirected = true;
                                 }
                             }
-                            if !redirected {
+                            if !redirected && !stdout.is_empty() {
                                 println!("{}", stdout);
                             }
                         }
@@ -291,7 +291,7 @@ fn main() {
                                     redirected = true;
                                 }
                             }
-                            if !redirected {
+                            if !redirected && !stderr.is_empty() {
                                 println!("{}", stderr);
                             }
                         }
