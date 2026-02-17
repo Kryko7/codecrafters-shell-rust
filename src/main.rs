@@ -273,7 +273,7 @@ fn main() {
                         let stdout = String::from_utf8_lossy(&output_data.stdout.trim_ascii_end());
                         let stderr = String::from_utf8_lossy(&output_data.stderr.trim_ascii_end());
                         
-                        if !stdout.is_empty() {
+                        {
                             let mut redirected = false;
                             for redir in &redirections {
                                 if write_redirection(redir, false, &stdout).is_ok() {
@@ -284,7 +284,7 @@ fn main() {
                                 println!("{}", stdout);
                             }
                         }
-                        if !stderr.is_empty() {
+                        {
                             let mut redirected = false;
                             for redir in &redirections {
                                 if write_redirection(redir, true, &stderr).is_ok() {
