@@ -45,9 +45,9 @@ fn write_redirection(redirection: &Redirections, is_err: bool, stdout: &str, std
                 .open(redirection.path.clone())?;
             writeln!(file, "{}", stdout)?;
         }
-        if is_err && !stderr.is_empty() {
+        if is_err && !stderr.is_empty() && (redirection.redirection == Redirection::AppendStderr || redirection.redirection == Redirection::RedirectStderr) {
             return std::io::Result::Ok(());
-        } else if !is_err && !stdout.is_empty() {
+        } else if !is_err && !stdout.is_empty() && (redirection.redirection == Redirection::AppendStdout || redirection.redirection == Redirection::RedirectStdout) {
             return std::io::Result::Ok(());
         }
         Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
