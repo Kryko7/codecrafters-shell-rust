@@ -34,6 +34,21 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
             writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else {
+            if redirection.redirection == Redirection::RedirectStdout {
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .truncate(true)
+                    .open(redirection.path.clone())?;
+                writeln!(file, "{}", "")?;
+            } else if redirection.redirection == Redirection::AppendStdout {
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .append(true)
+                    .open(redirection.path.clone())?;
+                writeln!(file, "{}", "")?;
+            }
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
         }
     } else {
@@ -54,6 +69,21 @@ fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) ->
             writeln!(file, "{}", content)?;
             std::io::Result::Ok(())
         } else {
+            if redirection.redirection == Redirection::RedirectStderr {
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .truncate(true)
+                    .open(redirection.path.clone())?;
+                writeln!(file, "{}", "")?;
+            } else if redirection.redirection == Redirection::AppendStderr {
+                let mut file = OpenOptions::new()
+                    .write(true)
+                    .create(true)
+                    .append(true)
+                    .open(redirection.path.clone())?;
+                writeln!(file, "{}", "")?;
+            } 
             Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
         }
     }
