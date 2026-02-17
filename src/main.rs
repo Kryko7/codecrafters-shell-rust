@@ -1,5 +1,5 @@
 use core::str;
-use std::{collections::HashSet, env, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::{Command, Stdio}};
+use std::{collections::HashSet, env, fmt::write, fs::OpenOptions, io::{self, Write}, os::unix::fs::PermissionsExt, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 
 #[derive(PartialEq)]
@@ -22,28 +22,44 @@ fn write_redirection(redirection: &Redirections, is_err: bool, stdout: &str, std
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", stderr)?;
+            if stderr.is_empty() {
+                write!(file, "{}", "")?;
+            } else {
+                writeln!(file, "{}", stderr)?;
+            }
         } else if redirection.redirection == Redirection::AppendStderr {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", stderr)?;
+            if stderr.is_empty() {
+                write!(file, "{}", "")?;
+            } else {
+                writeln!(file, "{}", stderr)?;
+            }
         } else if redirection.redirection == Redirection::RedirectStdout {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", stdout)?;
+            if stdout.is_empty() {
+                write!(file, "{}", "")?;
+            } else {
+                writeln!(file, "{}", stdout)?;
+            }
         } else {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", stdout)?;
+            if stdout.is_empty() {
+                write!(file, "{}", "")?;
+            } else {
+                writeln!(file, "{}", stdout)?;
+            }
         }
         if is_err && !stderr.is_empty() && (redirection.redirection == Redirection::AppendStderr || redirection.redirection == Redirection::RedirectStderr) {
             return std::io::Result::Ok(());
