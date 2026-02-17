@@ -15,78 +15,42 @@ struct Redirections {
     path: PathBuf,
 }
 
-fn write_redirection(redirection: &Redirections, is_err: bool, content: &str) -> std::io::Result<()> {
-    if is_err {
+fn write_redirection(redirection: &Redirections, is_err: bool, stdout: &str, stderr: &str) -> std::io::Result<()> {
         if redirection.redirection == Redirection::RedirectStderr {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", content)?;
-            std::io::Result::Ok(())
+            writeln!(file, "{}", stderr)?;
         } else if redirection.redirection == Redirection::AppendStderr {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", content)?;
-            std::io::Result::Ok(())
-        } else {
-            if redirection.redirection == Redirection::RedirectStdout {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create(true)
-                    .truncate(true)
-                    .open(redirection.path.clone())?;
-                write!(file, "{}", "")?;
-            } else if redirection.redirection == Redirection::AppendStdout {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create(true)
-                    .append(true)
-                    .open(redirection.path.clone())?;
-                write!(file, "{}", "")?;
-            }
-            Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
-        }
-    } else {
-        if redirection.redirection == Redirection::RedirectStdout {
+            writeln!(file, "{}", stderr)?;
+        } else if redirection.redirection == Redirection::RedirectStdout {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .truncate(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", content)?;
-            std::io::Result::Ok(())
-        } else if redirection.redirection == Redirection::AppendStdout {
+            writeln!(file, "{}", stdout)?;
+        } else {
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
                 .append(true)
                 .open(redirection.path.clone())?;
-            writeln!(file, "{}", content)?;
-            std::io::Result::Ok(())
-        } else {
-            if redirection.redirection == Redirection::RedirectStderr {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create(true)
-                    .truncate(true)
-                    .open(redirection.path.clone())?;
-                write!(file, "{}", "")?;
-            } else if redirection.redirection == Redirection::AppendStderr {
-                let mut file = OpenOptions::new()
-                    .write(true)
-                    .create(true)
-                    .append(true)
-                    .open(redirection.path.clone())?;
-                write!(file, "{}", "")?;
-            } 
-            Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
+            writeln!(file, "{}", stdout)?;
         }
-    }
+        if is_err && !stderr.is_empty() {
+            return std::io::Result::Ok(());
+        } else if !is_err && !stdout.is_empty() {
+            return std::io::Result::Ok(());
+        }
+        Err(io::Error::new(io::ErrorKind::Other, "Not a matching redirection"))
 }
 fn main() {
     let mut builtin_commands:HashSet<&str> = HashSet::new();
@@ -179,7 +143,7 @@ fn main() {
                                                 let mut redirected = false;
                                                 let content =  format!("{} is {}", *types, full_path.display());
                                                 for redir in &redirections {
-                                                    if write_redirection(redir, false, &content).is_ok() {
+                                                    if write_redirection(redir, false, &content, "").is_ok() {
                                                         redirected = true;
                                                     }
                                                 }
@@ -202,7 +166,7 @@ fn main() {
                             let mut redirected = false;
                             let content =  format!("{}: not found", *types);
                             for redir in &redirections {
-                                if write_redirection(redir, true, &content).is_ok() {
+                                if write_redirection(redir, true, "",  &content).is_ok() {
                                     redirected = true;
                                 }
                             }
@@ -217,7 +181,7 @@ fn main() {
                 let content = rest_refs.join(" ");
                 let mut redirected = false;
                 for redir in &redirections {
-                    if write_redirection(redir, false, &content).is_ok() {
+                    if write_redirection(redir, false, &content, "").is_ok() {
                         redirected = true;
                     }
                 }
@@ -234,7 +198,7 @@ fn main() {
                         let content = format!("{}", path.display());
                         let mut redirected = false;
                         for redir in &redirections {
-                            if write_redirection(redir, false, &content).is_ok() {
+                            if write_redirection(redir, false, &content, "").is_ok() {
                                 redirected = true;
                             }
                         }
@@ -246,7 +210,7 @@ fn main() {
                         let content = format!("Error retrieving path: {}", e);
                         let mut redirected = false;
                         for redir in &redirections {
-                            if write_redirection(redir, true, &content).is_ok() {
+                            if write_redirection(redir, true, "", &content).is_ok() {
                                 redirected = true;
                             }
                         }
@@ -264,7 +228,7 @@ fn main() {
                         let content = format!("cd: {}: cannot locate home directory", rest[0]);
                         let mut redirected = false;
                         for redir in &redirections {
-                            if write_redirection(redir, true, &content).is_ok() {
+                            if write_redirection(redir, true, "", &content).is_ok() {
                                 redirected = true;
                             }
                         }
@@ -281,7 +245,7 @@ fn main() {
                     let content = format!("cd: {}: No such file or directory", rest[0]);
                     let mut redirected = false;
                     for redir in &redirections {
-                        if write_redirection(redir, true, &content).is_ok() {
+                        if write_redirection(redir, true, "", &content).is_ok() {
                             redirected = true;
                         }
                     }
@@ -306,7 +270,7 @@ fn main() {
                         {
                             let mut redirected = false;
                             for redir in &redirections {
-                                if write_redirection(redir, false, &stdout).is_ok() {
+                                if write_redirection(redir, false, &stdout, "").is_ok() {
                                     redirected = true;
                                 }
                             }
@@ -317,7 +281,7 @@ fn main() {
                         {
                             let mut redirected = false;
                             for redir in &redirections {
-                                if write_redirection(redir, true, &stderr).is_ok() {
+                                if write_redirection(redir, true, "", &stderr).is_ok() {
                                     redirected = true;
                                 }
                             }
@@ -330,7 +294,7 @@ fn main() {
                         let content = format!("{}: command not found", command);
                         let mut redirected = false;
                         for redir in &redirections {
-                            if write_redirection(redir, true, &content).is_ok() {
+                            if write_redirection(redir, true, "", &content).is_ok() {
                                 redirected = true;
                             }
                         }
