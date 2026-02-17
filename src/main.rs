@@ -281,7 +281,7 @@ fn main() {
                                 }
                             }
                             if !redirected {
-                                print!("{}", stdout);
+                                println!("{}", stdout);
                             }
                         }
                         if !stderr.is_empty() {
@@ -292,7 +292,7 @@ fn main() {
                                 }
                             }
                             if !redirected {
-                                print!("{}", stderr);
+                                println!("{}", stderr);
                             }
                         }
                     }
